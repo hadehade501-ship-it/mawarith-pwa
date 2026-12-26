@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة المواريث والمناسخات المتعددة</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #065f46;
+      --primary-light: #047857;
+      --primary-dark: #064e3b;
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 48px; }
+    header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 24px 16px; text-align: center; }
+    header h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+    header p { font-size: 0.9rem; opacity: 0.92; }
+    .container { max-width: 980px; margin: -16px auto 0; padding: 0 14px; }
+    .tabs { display: flex; gap: 10px; background: var(--card); padding: 6px; border-radius: var(--radius); box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 11px; border: none; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #ecfdf5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 5px; }
+    .form-group select, .form-group input { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.93rem; background: #fff; }
+    .heirs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 9px; }
+    .heir-item { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; background: #fcfdfd; }
+    .heir-item label { font-size: 0.86rem; font-weight: 600; }
+    .heir-item input[type="number"] { width: 56px; padding: 4px; text-align: center; border: 1px solid #cbd5e1; border-radius: 7px; font-weight: 700; }
+    .heir-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn { padding: 10px 16px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-green { background: #ecfdf5; color: var(--primary-dark); }
+    .badge-gold { background: var(--gold-bg); color: var(--gold); }
+    .badge-blue { background: var(--info-bg); color: var(--info); }
+    .summary-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .summary-box { background: #f1f5f9; border-radius: 10px; padding: 10px; text-align: center; }
+    .summary-box .label { font-size: 0.78rem; color: var(--muted); }
+    .summary-box .val { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 0.88rem; }
+    th, td { padding: 9px; border-bottom: 1px solid var(--border); text-align: center; }
+    th { background: #ecfdf5; color: var(--primary-dark); }
+    .note-box { background: var(--gold-bg); color: #92400e; padding: 10px 12px; border-radius: 9px; font-size: 0.85rem; margin-top: 8px; border-right: 4px solid var(--gold); }
+    .step-card { border: 1px solid #d1fae5; border-right: 4px solid var(--primary); background: #fafdfc; padding: 14px; border-radius: 10px; margin-bottom: 12px; }
+    .hidden { display: none !important; }
+    @media print { header, .tabs, .btn-row, .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>حاسبة المواريث والمناسخات المتعددة</h1>
+  <p>وفق الشريعة الإسلامية والمذاهب الأربعة (الحنفي • المالكي • الشافعي • الحنبلي)</p>
+</header>
+
+<div class="container">
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('single')">مسألة واحدة (عادي)</button>
+    <button class="tab-btn" onclick="switchTab('munasakha')">مناسخة متعددة الموتى</button>
+  </div>
+
+  <div id="tab-single">
+    <div class="card">
+      <div class="card-title"><span>إعدادات المسألة</span><span class="badge badge-green">حساب فوري</span></div>
+      <div class="grid-3">
+        <div class="form-group"><label>المذهب الفقهي</label>
+          <select id="s-madhhab"><option value="hanafi">الحنفي</option><option value="maliki">المالكي</option><option value="shafii" selected>الشافعي</option><option value="hanbali">الحنبلي</option></select>
+        </div>
+        <div class="form-group"><label>جنس المتوفى</label>
+          <select id="s-gender" onchange="toggleSpouse('s')"><option value="male">ذكر</option><option value="female">أنثى</option></select>
+        </div>
+        <div class="form-group"><label>قيمة التركة (اختياري)</label><input type="number" id="s-estate" min="0" step="any" placeholder="مثال: 100000" /></div>
+      </div>
+      <div id="s-heirs-container"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="runSingleCalc()">احسب الميراث</button>
+        <button class="btn btn-outline" onclick="resetSingle()">إعادة ضبط</button>
+        <button class="btn btn-gold" onclick="window.print()">طباعة</button>
+      </div>
+    </div>
+    <div id="s-result-card" class="card hidden">
+      <div class="card-title"><span>نتيجة تقسيم التركة</span><span id="s-case-badge" class="badge badge-blue">عادلة</span></div>
+      <div class="summary-boxes" id="s-summary"></div>
+      <div class="table-wrap" id="s-table-wrap"></div>
+      <div id="s-notes"></div>
+    </div>
+  </div>
+
+  <div id="tab-munasakha" class="hidden">
+    <div class="card">
+      <div class="card-title"><span>إعدادات المناسخة العامة</span><span class="badge badge-gold">ميت ثانٍ وثالث وأكثر</span></div>
+      <div class="grid-3">
+        <div class="form-group"><label>المذهب الفقهي</label>
+          <select id="m-madhhab"><option value="hanafi">الحنفي</option><option value="maliki">المالكي</option><option value="shafii" selected>الشافعي</option><option value="hanbali">الحنبلي</option></select>
+        </div>
+        <div class="form-group"><label>قيمة التركة الإجمالية (اختياري)</label><input type="number" id="m-estate" min="0" step="any" placeholder="مثال: 120000" /></div>
+      </div>
+    </div>
+    <div id="m-steps-container"></div>
+    <div class="btn-row no-print">
+      <button class="btn btn-primary" onclick="calculateMunasakha()">احسب الجامعة النهائية</button>
+      <button class="btn btn-outline" onclick="addNextDeceasedStep()">+ إضافة ميت جديد</button>
+      <button class="btn btn-danger" onclick="resetMunasakha()">إعادة ضبط</button>
+      <button class="btn btn-gold" onclick="window.print()">طباعة</button>
+    </div>
+    <div id="m-result-container" class="hidden" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<script>
+  const gcd = (a,b) => { a=Math.abs(Math.round(a)); b=Math.abs(Math.round(b)); while(b){[a,b]=[b,a%b];} return a||1; };
+  const lcm = (a,b) => (!a||!b)?(a||b||1):Math.abs(Math.round(a*b))/gcd(a,b);
+  const lcmArr = arr => arr.reduce((x,y)=>lcm(x,y),1);
+  const fmt = n => Number(n).toLocaleString('ar-EG',{maximumFractionDigits:2});
+
+  const HEIR_DEFS = [
+    { key:'husband', label:'الزوج', type:'bool', forGender:'female' },
+    { key:'wife', label:'الزوجة / الزوجات', type:'num', max:4, forGender:'male' },
+    { key:'father', label:'الأب', type:'bool' },
+    { key:'mother', label:'الأم', type:'bool' },
+    { key:'grandfather', label:'الجد (أب الأب)', type:'bool' },
+    { key:'grandmother', label:'الجدة', type:'num', max:2 },
+    { key:'son', label:'الابن', type:'num', max:20 },
+    { key:'daughter', label:'البنت', type:'num', max:20 },
+    { key:'son_son', label:'ابن الابن', type:'num', max:20 },
+    { key:'son_daughter', label:'بنت الابن', type:'num', max:20 },
+    { key:'full_brother', label:'الأخ الشقيق', type:'num', max:20 },
+    { key:'full_sister', label:'الأخت الشقيقة', type:'num', max:20 },
+    { key:'pat_brother', label:'الأخ لأب', type:'num', max:20 },
+    { key:'pat_sister', label:'الأخت لأب', type:'num', max:20 },
+    { key:'mat_sibling', label:'الإخوة لأم', type:'num', max:20 },
+    { key:'full_uncle', label:'العم الشقيق', type:'num', max:20 }
+  ];
+
+  function solveInheritance(heirsInput, madhhab, gender) {
+    const h = { ...heirsInput };
+    if (gender === 'male') h.husband = 0; else h.wife = 0;
+    const notes = [], results = [];
+    const hasMaleDesc = (h.son||0)>0 || (h.son_son||0)>0;
+    const hasFemaleDesc = (h.daughter||0)>0 || (h.son_daughter||0)>0;
+    const hasDesc = hasMaleDesc || hasFemaleDesc;
+    const hasFather = (h.father||0)>0;
+    const hasGF = !hasFather && (h.grandfather||0)>0;
+    const hasMother = (h.mother||0)>0;
+    const hasGM = !hasMother && (h.grandmother||0)>0;
+    const sibs = (h.full_brother||0)+(h.full_sister||0)+(h.pat_brother||0)+(h.pat_sister||0)+(h.mat_sibling||0);
+    const blockedSibs = hasMaleDesc || hasFather || (madhhab==='hanafi' && hasGF);
+
+    let fixed = [];
+    if (h.husband>0) fixed.push({key:'husband',label:'الزوج',count:1,n:1,d:hasDesc?4:2,reason:hasDesc?'الربع':'النصف'});
+    if (h.wife>0) fixed.push({key:'wife',label:h.wife>1?`الزوجات (${h.wife})`:'الزوجة',count:h.wife,n:1,d:hasDesc?8:4,reason:hasDesc?'الثمن':'الربع'}); if (hasMother) fixed.push({key:'mother',label:'الأم',count:1,n:1,d:(hasDesc\vert{}\vert{}sibs>=2)?6:3,reason:(hasDesc\vert{}\vert{}sibs>=2)?'السدس':'الثلث'}); else if (hasGM) fixed.push({key:'grandmother',label:h.grandmother>1?`الجدات (${h.grandmother})`:'الجدة',count:h.grandmother,n:1,d:6,reason:'السدس'});
+    if (hasFather && hasDesc) fixed.push({key:'father',label:'الأب',count:1,n:1,d:6,reason:'السدس'});
+    else if (hasGF && hasDesc) fixed.push({key:'grandfather',label:'الجد',count:1,n:1,d:6,reason:'السدس'});
+    if (h.daughter>0 && !(h.son>0)) fixed.push({key:'daughter',label:h.daughter>1?`البنات (${h.daughter})`:'البنت',count:h.daughter,n:h.daughter===1?1:2,d:h.daughter===1?2:3,reason:h.daughter===1?'النصف':'الثلثان'}); if (h.son_daughter>0 && !(h.son>0) && !(h.son_son>0)) { if (!h.daughter) fixed.push({key:'son_daughter',label:h.son_daughter>1?`بنات الابن (${h.son_daughter})`:'بنت الابن',count:h.son_daughter,n:h.son_daughter===1?1:2,d:h.son_daughter===1?2:3,reason:h.son_daughter===1?'النصف':'الثلثان'});
+      else if (h.daughter===1) fixed.push({key:'son_daughter',label:'بنت الابن',count:h.son_daughter,n:1,d:6,reason:'تكملة الثلثين'});
+    }
+    if (h.mat_sibling>0 && !hasDesc && !hasFather && !hasGF) fixed.push({key:'mat_sibling',label:h.mat_sibling>1?`الإخوة لأم (${h.mat_sibling})`:'أخ/أخت لأم',count:h.mat_sibling,n:1,d:h.mat_sibling===1?6:3,reason:h.mat_sibling===1?'السدس':'الثلث'}); if (!blockedSibs && !hasFemaleDesc && h.full_sister>0 && !(h.full_brother>0)) fixed.push({key:'full_sister',label:h.full_sister>1?`الأخوات الشقيقات (${h.full_sister})`:'الأخت الشقيقة',count:h.full_sister,n:h.full_sister===1?1:2,d:h.full_sister===1?2:3,reason:h.full_sister===1?'النصف':'الثلثان'});
+
+    let base = lcmArr(fixed.map(f=>f.d)) || 1;
+    let sum = 0;
+    fixed.forEach(f => { f.shares = (base/f.d)*f.n; sum += f.shares; });
+
+    if (sum > base) {
+      notes.push(`عول: ارتفع الأصل من ${base} إلى ${sum}.`);
+      return finalize(fixed.map(f=>({...f})), sum, `عائلة (${base} ←${sum})`, notes);
+    }
+
+    let rem = base - sum;
+    fixed.forEach(f => results.push({...f}));
+
+    if (rem > 0) {
+      if (h.son>0) {
+        const parts = h.son*2+(h.daughter||0), mul = parts/gcd(rem,parts);
+        base*=mul; rem*=mul; results.forEach(r=>r.shares*=mul);
+        const u = rem/parts;
+        results.push({key:'son',label:h.son>1?`الأبناء (${h.son})`:'الابن',count:h.son,shares:u*h.son*2,reason:'تعصيب'}); if (h.daughter>0) results.push({key:'daughter',label:h.daughter>1?`البنات (${h.daughter})`:'البنت',count:h.daughter,shares:u*h.daughter,reason:'تعصيب بالغير'});
+        rem=0;
+      } else if (hasFather) {
+        const ex = results.find(r=>r.key==='father');
+        if (ex) { ex.shares+=rem; ex.reason='السدس + الباقي'; } else results.push({key:'father',label:'الأب',count:1,shares:rem,reason:'تعصيب'});
+        rem=0;
+      } else if (hasGF) {
+        const ex = results.find(r=>r.key==='grandfather');
+        if (ex) { ex.shares+=rem; ex.reason='السدس + الباقي'; } else results.push({key:'grandfather',label:'الجد',count:1,shares:rem,reason:'تعصيب'});
+        rem=0;
+      } else if (!blockedSibs && h.full_brother>0) {
+        const parts = h.full_brother*2+(h.full_sister||0), mul = parts/gcd(rem,parts);
+        base*=mul; rem*=mul; results.forEach(r=>r.shares*=mul);
+        const u = rem/parts;
+        results.push({key:'full_brother',label:h.full_brother>1?`الأخوة الأشقاء (${h.full_brother})`:'الأخ الشقيق',count:h.full_brother,shares:u*h.full_brother*2,reason:'تعصيب'}); if (h.full_sister>0) results.push({key:'full_sister',label:h.full_sister>1?`الأخوات الشقيقات (${h.full_sister})`:'الأخت الشقيقة',count:h.full_sister,shares:u*h.full_sister,reason:'تعصيب بالغير'});
+        rem=0;
+      } else if (h.full_uncle>0) {
+        results.push({key:'full_uncle',label:h.full_uncle>1?`الأعمام (${h.full_uncle})`:'العم الشقيق',count:h.full_uncle,shares:rem,reason:'تعصيب'}); rem=0; } }  if (rem > 0 && results.length > 0) { const nonSpouse = results.filter(r=>r.key!=='husband'&&r.key!=='wife'); if (nonSpouse.length && !results.some(r=>r.key==='husband'\vert{}\vert{}r.key==='wife')) { const s = nonSpouse.reduce((a,b)=>a+b.shares,0); notes.push(`ردّية: رُدّ الباقي فأصبح الأصل ${s}.`);
+        return finalize(results, s, 'ردّية', notes);
+      }
+    }
+    return finalize(results, base, 'عادلة', notes);
+  }
+
+  function finalize(rows, base, caseType, notes) {
+    if (rows.every(r=>Number.isInteger(r.shares)) && Number.isInteger(base)) {
+      const g = rows.reduce((a,r)=>gcd(a,r.shares),base);
+      if (g>1) { base/=g; rows.forEach(r=>r.shares/=g); }
+    }
+    return { rows, base, caseType, notes };
+  }
+
+  function renderHeirs(containerId, prefix, gender) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = '<div class="heirs-grid">' + HEIR_DEFS.filter(d=>!d.forGender||d.forGender===gender).map(d=>`
+      <div class="heir-item"><label for="${prefix}-${d.key}">${d.label}</label>${d.type==='bool'?`<input type="checkbox" id="${prefix}-${d.key}"/>`:`<input type="number" id="${prefix}-${d.key}" min="0" max="${d.max||20}" value="0"/>`}</div>`).join('') + '</div>';
+  }
+  function readHeirs(prefix, gender) {
+    const h={};
+    HEIR_DEFS.forEach(d=>{
+      if (d.forGender&&d.forGender!==gender) { h[d.key]=0; return; }
+      const el=document.getElementById(`${prefix}-${d.key}`);
+      h[d.key]=!el?0:(d.type==='bool'?(el.checked?1:0):(parseInt(el.value,10)||0));
+    });
+    return h;
+  }
+  function toggleSpouse(prefix){ renderHeirs(`${prefix}-heirs-container`, prefix, document.getElementById(`${prefix}-gender`).value); }
+
+  function runSingleCalc() {
+    const madhhab = document.getElementById('s-madhhab').value;
+    const gender = document.getElementById('s-gender').value;
+    const estate = parseFloat(document.getElementById('s-estate').value)||0;
+    const res = solveInheritance(readHeirs('s',gender), madhhab, gender);
+    document.getElementById('s-result-card').classList.remove('hidden');
+    document.getElementById('s-case-badge').textContent = res.caseType;
+    document.getElementById('s-summary').innerHTML = `
+      <div class="summary-box"><div class="label">أصل المسألة</div><div class="val">${
