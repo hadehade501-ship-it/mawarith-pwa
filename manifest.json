@@ -1,0 +1,13 @@
+{
+  "name": "حاسبة المواريث والمناسخات المتعددة",
+  "short_name": "المواريث",
+  "description": "حاسبة مواريث ومناسخات متعددة الموتى وفق المذاهب الأربعة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#065f46",
+  "orientation": "portrait-primary"
+}
